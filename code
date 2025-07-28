@@ -1,0 +1,265 @@
+import { useState, useEffect } from 'react'
+import { Card, CardContent, CardHeader, CardTitle } from "/components/ui/card"
+import { Input } from "/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { ArrowRight, TrendingUp, DollarSign } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
+
+// Mock exchange rates
+const exchangeRates = {
+  USD: 1,
+  EUR: 0.85,
+  GBP: 0.73,
+  JPY: 110.0,
+  CAD: 1.25,
+  AUD: 1.35,
+  CHF: 0.92,
+  CNY: 6.45,
+  INR: 74.5,
+  BRL: 5.2,
+  MXN: 20.1,
+  SGD: 1.35,
+  NZD: 1.42,
+  KRW: 1180,
+  RUB: 73.5,
+  ZAR: 14.8
+}
+
+const currencies = Object.keys(exchangeRates).sort()
+
+const currencyFlags: Record<string, string> = {
+  USD: '🇺🇸',
+  EUR: '🇪🇺',
+  GBP: '🇬🇧',
+  JPY: '🇯🇵',
+  CAD: '🇨🇦',
+  AUD: '🇦🇺',
+  CHF: '🇨🇭',
+  CNY: '🇨🇳',
+  INR: '🇮🇳',
+  BRL: '🇧🇷',
+  MXN: '🇲🇽',
+  SGD: '🇸🇬',
+  NZD: '🇳🇿',
+  KRW: '🇰🇷',
+  RUB: '🇷🇺',
+  ZAR: '🇿🇦'
+}
+
+export default function CurrencyConverter() {
+  const [amount, setAmount] = useState<string>('100')
+  const [fromCurrency, setFromCurrency] = useState<string>('USD')
+  const [toCurrency, setToCurrency] = useState<string>('EUR')
+  const [convertedAmount, setConvertedAmount] = useState<number>(0)
+  const [isAnimating, setIsAnimating] = useState(false)
+
+  const convertCurrency = () => {
+    const numericAmount = parseFloat(amount) || 0
+    if (numericAmount <= 0) {
+      setConvertedAmount(0)
+      return
+    }
+
+    const fromRate = exchangeRates[fromCurrency as keyof typeof exchangeRates]
+    const toRate = exchangeRates[toCurrency as keyof typeof exchangeRates]
+    
+    const result = (numericAmount / fromRate) * toRate
+    setConvertedAmount(result)
+  }
+
+  useEffect(() => {
+    convertCurrency()
+  }, [amount, fromCurrency, toCurrency])
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    if (value === '' || /^[0-9]*\.?[0-9]*$/.test(value)) {
+      setAmount(value)
+    }
+  }
+
+  const swapCurrencies = () => {
+    setIsAnimating(true)
+    setTimeout(() => {
+      setFromCurrency(toCurrency)
+      setToCurrency(fromCurrency)
+      setIsAnimating(false)
+    }, 150)
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-12 px-4">
+      <div className="max-w-lg mx-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Card className="shadow-2xl border-0 bg-white/80 backdrop-blur-sm">
+            <CardHeader className="text-center pb-8">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+                className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full mb-4"
+              >
+                <DollarSign className="w-8 h-8 text-white" />
+              </motion.div>
+              <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Currency Converter
+              </CardTitle>
+              <p className="text-gray-600 mt-2">Real-time currency exchange</p>
+            </CardHeader>
+            
+            <CardContent className="space-y-8">
+              {/* Amount Input with Enhanced Styling */}
+              <motion.div 
+                className="space-y-3"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <label className="text-sm font-semibold text-gray-700 flex items-center">
+                  <TrendingUp className="w-4 h-4 mr-2 text-blue-500" />
+                  Enter Amount
+                </label>
+                <div className="relative">
+                  <Input
+                    type="text"
+                    value={amount}
+                    onChange={handleAmountChange}
+                    placeholder="0.00"
+                    className="text-2xl font-semibold h-14 px-4 bg-gray-50 border-2 border-gray-200 focus:border-blue-500 focus:bg-white transition-all duration-200"
+                  />
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">
+                    {fromCurrency}
+                  </span>
+                </div>
+              </motion.div>
+
+              {/* Currency Selection with Enhanced Design */}
+              <motion.div 
+                className="space-y-4"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 }}
+              >
+                <div className="grid grid-cols-5 gap-3 items-end">
+                  <div className="col-span-2 space-y-2">
+                    <label className="text-sm font-semibold text-gray-700">From</label>
+                    <Select value={fromCurrency} onValueChange={setFromCurrency}>
+                      <SelectTrigger className="h-12 border-2 border-gray-200 hover:border-blue-500 transition-colors">
+                        <SelectValue>
+                          <span className="flex items-center">
+                            <span className="mr-2 text-lg">{currencyFlags[fromCurrency]}</span>
+                            {fromCurrency}
+                          </span>
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {currencies.map((currency) => (
+                          <SelectItem key={currency} value={currency}>
+                            <span className="flex items-center">
+                              <span className="mr-2 text-lg">{currencyFlags[currency]}</span>
+                              <span className="font-medium">{currency}</span>
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="col-span-1 flex justify-center">
+                    <motion.button
+                      onClick={swapCurrencies}
+                      className="p-3 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg transition-all duration-200 hover:scale-110 active:scale-95"
+                      whileHover={{ rotate: 180 }}
+                      transition={{ duration: 0.3 }}
+                      disabled={isAnimating}
+                    >
+                      <ArrowRight className="w-5 h-5" />
+                    </motion.button>
+                  </div>
+
+                  <div className="col-span-2 space-y-2">
+                    <label className="text-sm font-semibold text-gray-700">To</label>
+                    <Select value={toCurrency} onValueChange={setToCurrency}>
+                      <SelectTrigger className="h-12 border-2 border-gray-200 hover:border-purple-500 transition-colors">
+                        <SelectValue>
+                          <span className="flex items-center">
+                            <span className="mr-2 text-lg">{currencyFlags[toCurrency]}</span>
+                            {toCurrency}
+                          </span>
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {currencies.map((currency) => (
+                          <SelectItem key={currency} value={currency}>
+                            <span className="flex items-center">
+                              <span className="mr-2 text-lg">{currencyFlags[currency]}</span>
+                              <span className="font-medium">{currency}</span>
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Enhanced Conversion Result */}
+              <motion.div 
+                className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-6 border border-blue-100"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+              >
+                <div className="text-center space-y-3">
+                  <p className="text-sm font-medium text-gray-600">
+                    {parseFloat(amount) || 0} {fromCurrency} equals
+                  </p>
+                  
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={`${convertedAmount}-${toCurrency}`}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ duration: 0.3 }}
+                      className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+                    >
+                      {convertedAmount.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      })}{' '}
+                      <span className="text-2xl">{toCurrency}</span>
+                    </motion.p>
+                  </AnimatePresence>
+                  
+                  <div className="pt-2">
+                    <p className="text-sm text-gray-500 font-medium">
+                      1 {fromCurrency} = {((1 / exchangeRates[fromCurrency as keyof typeof exchangeRates]) * exchangeRates[toCurrency as keyof typeof exchangeRates]).toFixed(4)} {toCurrency}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Additional Info Card */}
+              <motion.div 
+                className="bg-gray-50 rounded-xl p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+              >
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-600">Last updated</span>
+                  <span className="font-medium text-gray-800">Just now</span>
+                </div>
+              </motion.div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </div>
+  )
+}
